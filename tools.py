@@ -4,6 +4,7 @@ from datetime import datetime, timezone
 import calculators as calc
 import config
 import db
+import retriever
 
 NOT_FOUND = {"error": "No such record is available to you."}
 TIME_COLUMNS = {"booked_at", "scheduled_start", "scheduled_end", "actual_return_at",
@@ -197,6 +198,12 @@ class Session:
             return NOT_FOUND
         return db.safe_query(query)
 
+    def search_policy(self, query: str):
+        try:
+            return retriever.search(query)
+        except Exception:  # embeddings unavailable: return all policy text rather than nothing
+            return retriever.load_chunks()
+
     # ---- what the LLM is told ----
     def schemas(self) -> list:
         agent = self.role == "agent"
@@ -227,6 +234,8 @@ class Session:
                  "booking_date_ist is YYYY-MM-DD.",
                  {"rental_charge": number, "hours_before_pickup": number, "booking_date_ist": text},
                  ["rental_charge", "hours_before_pickup", "booking_date_ist"]),
+            tool("search_policy", "Search RideWise policy documents: rental terms, KYC, cancellation, "
+                 "penalties, EV use.", {"query": text}, ["query"]),
             tool("list_vehicle_models", "Models, hubs and rates offered to customers.", {"hub": text}),
         ]
         if agent:

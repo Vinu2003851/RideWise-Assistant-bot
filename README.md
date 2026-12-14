@@ -22,9 +22,13 @@ flowchart LR
     A --> T[tools.py: role-bound Session]
     T --> C[calculators.py: money rules]
     T --> D[(db.py: read-only SQLite)]
-    P[policies/*.md] --> A
+    P[policies/*.md] --> R[retriever.py: chunks + embeddings]
+    R --> T
     K[config.py: rates, slabs, cutoff] --> C
 ```
+
+## Policy search
+`POLICY_MODE=rag` (default) chunks and embeds the policies. Set `EMBED_MODEL` to use a provided embedding model; otherwise a local model is downloaded on first use. `POLICY_MODE=full` skips retrieval.
 
 ## "Now"
 The database is a snapshot, so `AS_OF` defaults to 10 Oct 2026 09:00 IST. Set `AS_OF=now` to use the real clock.

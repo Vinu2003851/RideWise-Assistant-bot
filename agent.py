@@ -14,6 +14,13 @@ POLICIES = "\n\n".join(f"=== {p.name} ===\n{p.read_text(encoding='utf-8')}"
                        for p in sorted((Path(__file__).parent / "policies").glob("*.md")))
 
 
+def policy_section() -> str:
+    if os.getenv("POLICY_MODE", "rag") == "full":
+        return "Policy documents:\n" + POLICIES
+    return ("Call search_policy before stating any policy rule; search again if something is missing. "
+            "Cancellation has two versions (RW-POL-02 v1, RW-POL-03 v2): use the one matching the booking date.")
+
+
 def system_prompt(session: tools.Session) -> str:
     if session.role == "customer":
         who = (f"You are talking to customer {session.customer_id}. Share only their own data and published "
@@ -38,8 +45,7 @@ Rules:
 - If the question is ambiguous (for example which booking), ask one short question.
 - Answer briefly in plain language. Show money in rupees and times in IST.
 
-Policy documents:
-{POLICIES}"""
+{policy_section()}"""
 
 
 def trim(history: list) -> list:
