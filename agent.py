@@ -63,7 +63,7 @@ def answer(session, history: list, question: str, client=None):
                                   timeout=45, max_retries=3)
         for _ in range(MAX_STEPS):
             reply = client.chat.completions.create(
-                model=os.environ["LLM_MODEL"], tools=session.schemas(),
+                model=os.environ["LLM_MODEL"], tools=session.schemas(), extra_body=dict(reasoning_effort='none'),
                 messages=[{"role": "system", "content": system_prompt(session)}] + messages,
             ).choices[0].message
             if not reply.tool_calls:
@@ -86,5 +86,6 @@ def answer(session, history: list, question: str, client=None):
     except KeyError as exc:
         return f"Setup problem: environment variable {exc} is not set. See README.", history, trace
     except OpenAIError as exc:
+        print('LLM error:', exc)
         return (f"The language model is unavailable right now ({type(exc).__name__}). "
                 "Please try again in a moment."), history, trace

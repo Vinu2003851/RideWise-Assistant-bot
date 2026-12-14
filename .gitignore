@@ -2,3 +2,9 @@
 __pycache__/
 data/
 *.db
+
+.env
+.venv/
+data/
+*.db
+vector_db/
